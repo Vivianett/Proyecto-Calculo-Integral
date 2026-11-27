@@ -8,18 +8,32 @@ Desde esta carpeta (`math-solver-project/`):
 
 ```bash
 python -m venv .venv
-source .venv/bin/activate
+source .venv/bin/activate        # En Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-uvicorn app.main:app --reload
+python run.py
 ```
 
-La documentación interactiva queda en http://127.0.0.1:8000/docs.
+`python run.py` inicia el servidor y abre la calculadora en el navegador, en http://127.0.0.1:8000. Para detenerlo, pulsa Ctrl+C en la terminal.
+
+La documentación interactiva de la API queda en http://127.0.0.1:8000/docs. Para arrancar sin abrir el navegador, usa `uvicorn app.main:app --reload`.
 
 Tests:
 
 ```bash
 pytest
 ```
+
+## Interfaz web
+
+La interfaz está en `frontend/` y la sirve la misma API, así que no necesita Node ni un servidor aparte.
+
+- **Formulario**: escribe la función (por ejemplo `x**2`; también acepta `x^2`), elige el método y completa los límites o el número de subintervalos. Los campos que no aplican al método se ocultan. Simpson ajusta `n` automáticamente a un valor válido.
+- **Ejemplos**: los botones de la izquierda llenan el formulario y calculan el resultado.
+- **Resultado**: se muestra con formato matemático (KaTeX).
+- **Gráfica**: la curva de f(x), la antiderivada si aplica y las áreas de aproximación (Plotly). Puedes hacer zoom y desplazarte.
+- **Pasos**: la resolución paso a paso, con sus fórmulas.
+
+Plotly y KaTeX se cargan desde CDN, así que la primera vez necesitas conexión a internet.
 
 ## Endpoint
 
@@ -135,8 +149,13 @@ curl -X POST http://127.0.0.1:8000/solve -H "Content-Type: application/json" \
 
 ```
 math-solver-project/
+├── run.py                            # Arranca el servidor y abre la interfaz
+├── frontend/                         # Interfaz web (HTML, CSS y JavaScript)
+│   ├── index.html
+│   ├── css/styles.css
+│   └── js/app.js
 ├── app/
-│   ├── main.py                       # Instancia de FastAPI
+│   ├── main.py                       # Instancia de FastAPI y ruta de la interfaz
 │   ├── api/
 │   │   ├── endpoints.py              # POST /solve
 │   │   └── schemas.py                # IntegralRequest, Step, IntegralResponse

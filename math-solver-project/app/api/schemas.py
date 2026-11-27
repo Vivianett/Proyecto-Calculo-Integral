@@ -28,5 +28,6 @@ class IntegralResponse(BaseModel):
 
     method_used: str
     result: str
+    result_latex: str = ""
     steps: List[Step]
     graph_data: Dict[str, Any]

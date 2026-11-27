@@ -15,6 +15,15 @@ MAX_SAMPLES_SHOWN = 5
 MAX_INTERVALS = 10_000
 
 
+def _latex_number(value: float, digits: int) -> str:
+    """Formatea un número para LaTeX; la notación científica se escribe como potencia de 10."""
+    text = f"{value:.{digits}g}"
+    if "e" not in text:
+        return text
+    mantissa, exponent = text.split("e")
+    return rf"{mantissa} \cdot 10^{{{int(exponent)}}}"
+
+
 class NumericalStrategy(BaseStrategy, ABC):
     """Plantilla para métodos numéricos: valida, resuelve y arma la respuesta."""
 
@@ -70,7 +79,9 @@ class NumericalStrategy(BaseStrategy, ABC):
         formula_latex: str,
     ) -> List[Step]:
         shown = min(len(xs), MAX_SAMPLES_SHOWN)
-        samples = [rf"f({x:.4g}) = {y:.4g}" for x, y in zip(xs[:shown], ys[:shown])]
+        samples = [
+            rf"f({_latex_number(x, 4)}) = {_latex_number(y, 4)}" for x, y in zip(xs[:shown], ys[:shown])
+        ]
         samples_latex = r",\; ".join(samples)
         if len(xs) > shown:
             samples_latex += r",\; \ldots"
@@ -79,7 +90,7 @@ class NumericalStrategy(BaseStrategy, ABC):
             Step(
                 title="Tamaño de paso",
                 description=f"Se divide [{a:g}, {b:g}] en {n} subintervalos de igual ancho.",
-                latex_expression=rf"\Delta x = \frac{{{b:g} - {a:g}}}{{{n}}} = {dx:.6g}",
+                latex_expression=rf"\Delta x = \frac{{{b:g} - {a:g}}}{{{n}}} = {_latex_number(dx, 6)}",
             ),
             Step(
                 title="Muestras",
@@ -89,6 +100,6 @@ class NumericalStrategy(BaseStrategy, ABC):
             Step(
                 title="Área total",
                 description=rule_description,
-                latex_expression=rf"A \approx {formula_latex} = {area:.8g}",
+                latex_expression=rf"A \approx {formula_latex} = {_latex_number(area, 8)}",
             ),
         ]

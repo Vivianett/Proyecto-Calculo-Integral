@@ -2,6 +2,8 @@
 
 from typing import Dict, Type
 
+import sympy as sp
+
 from app.api.schemas import IntegralRequest, IntegralResponse
 from app.services.strategies.analytical.by_parts import ByPartsStrategy
 from app.services.strategies.analytical.definida import DefinidaStrategy
@@ -30,6 +32,22 @@ STRATEGY_REGISTRY: Dict[str, Type[BaseStrategy]] = {
 }
 
 
+def _to_latex(result: str) -> str:
+    """Convierte el resultado en texto a LaTeX; los valores numéricos se devuelven tal cual."""
+    try:
+        float(result)
+        return result
+    except ValueError:
+        pass
+    constant = result.endswith(" + C")
+    expression = result[:-len(" + C")] if constant else result
+    try:
+        latex = sp.latex(sp.sympify(expression))
+    except (sp.SympifyError, SyntaxError, TypeError, ValueError):
+        return result
+    return f"{latex} + C" if constant else latex
+
+
 class SolverContext:
     """Orquestador principal: resuelve el método pedido delegando en su estrategia."""
 
@@ -54,5 +72,7 @@ class SolverContext:
         return strategy_cls(self.request.model_copy(update={"method": method}))
 
     def solve(self) -> IntegralResponse:
-        """Ejecuta la estrategia seleccionada."""
-        return self.build_strategy().execute()
+        """Ejecuta la estrategia seleccionada y añade el resultado en LaTeX."""
+        response = self.build_strategy().execute()
+        response.result_latex = _to_latex(response.result)
+        return response

@@ -187,6 +187,15 @@ def test_gauss_legendre_compuesta_aproxima_exponencial() -> None:
     assert response.graph_data["shapes"] == []
 
 
+def test_notacion_cientifica_se_escribe_como_potencia_de_diez() -> None:
+    request = IntegralRequest(expression="x**2", method="riemann_mid", lower_limit=0, upper_limit=1, intervals=100)
+
+    response = RiemannStrategy(request).execute()
+
+    assert "e-" not in response.steps[1].latex_expression
+    assert r"\cdot 10^{-5}" in response.steps[1].latex_expression
+
+
 def test_muestras_del_paso_se_limitan_a_cinco() -> None:
     request = IntegralRequest(expression="x**2", method="riemann_mid", lower_limit=0, upper_limit=1, intervals=100)
 
@@ -253,6 +262,16 @@ def test_simpson_con_intervalos_impares_lanza_value_error() -> None:
 
     with pytest.raises(ValueError, match="par"):
         SimpsonStrategy(request).execute()
+
+
+def test_result_latex_para_resultado_simbolico_y_numerico() -> None:
+    simbolico = SolverContext(IntegralRequest(expression="x**2", method="indefinida")).solve()
+    numerico = SolverContext(
+        IntegralRequest(expression="x**2", method="riemann_mid", lower_limit=0, upper_limit=1, intervals=100)
+    ).solve()
+
+    assert simbolico.result_latex == r"\frac{x^{3}}{3} + C"
+    assert numerico.result_latex == numerico.result
 
 
 def test_metodo_no_soportado_lanza_value_error() -> None:
