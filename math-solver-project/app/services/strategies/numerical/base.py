@@ -1,5 +1,6 @@
 """Base para integración numérica: valida la partición y arma los pasos didácticos."""
 
+import math
 from abc import ABC, abstractmethod
 from typing import List, Tuple
 
@@ -7,21 +8,11 @@ import numpy as np
 import sympy as sp
 
 from app.api.schemas import IntegralResponse, Step
+from app.config import MAX_INTERVALS, MAX_SAMPLES_SHOWN
 from app.services.strategies.base import BaseStrategy
+from app.utils.calculus import singular_points_inside, to_rational
+from app.utils.latex import latex_number
 from app.utils.plotter import Plotter
-
-MAX_SAMPLES_SHOWN = 5
-# Tope para no enviar polígonos de gráfica de varios MB al frontend
-MAX_INTERVALS = 10_000
-
-
-def _latex_number(value: float, digits: int) -> str:
-    """Formatea un número para LaTeX; la notación científica se escribe como potencia de 10."""
-    text = f"{value:.{digits}g}"
-    if "e" not in text:
-        return text
-    mantissa, exponent = text.split("e")
-    return rf"{mantissa} \cdot 10^{{{int(exponent)}}}"
 
 
 class NumericalStrategy(BaseStrategy, ABC):
@@ -32,16 +23,14 @@ class NumericalStrategy(BaseStrategy, ABC):
     def execute(self) -> IntegralResponse:
         """Valida la partición, resuelve la aproximación y arma la respuesta."""
         a, b, n = self._validate_partition()
-        value, steps = self.solve(self.expr, self.var, a, b, n)
-        if not np.isfinite(value):
-            raise ValueError("La aproximación no es finita: la función presenta una singularidad en el intervalo")
+        self._reject_singularities(a, b)
+        # Los casos de borde (p. ej. f(x) = ∞ en un nodo) se reportan como error, no como warning de NumPy
+        with np.errstate(all="ignore"):
+            value, steps = self.solve(self.expr, self.var, a, b, n)
+        if not math.isfinite(value):
+            raise ValueError("La aproximación no es finita: la función no está definida en algún punto de la partición")
         graph = Plotter.plot_riemann(self.expr, self.var, a, b, n, self.method_name)
-        return IntegralResponse(
-            method_used=self.method_name,
-            result=f"{value:.10g}",
-            steps=steps,
-            graph_data=graph,
-        )
+        return self.numeric_response(self.method_name, value, steps, graph)
 
     @abstractmethod
     def solve(
@@ -56,15 +45,22 @@ class NumericalStrategy(BaseStrategy, ABC):
 
     def _validate_partition(self) -> Tuple[float, float, int]:
         """Comprueba límites e intervalos y devuelve (a, b, n)."""
-        lower, upper = self.request.lower_limit, self.request.upper_limit
-        if lower is None or upper is None:
-            raise ValueError("Se requieren lower_limit y upper_limit para la integración numérica")
+        a, b = self.require_limits()
         n = self.request.intervals
         if n is None or n <= 0:
             raise ValueError("intervals debe ser un entero mayor que 0")
         if n > MAX_INTERVALS:
             raise ValueError(f"intervals no puede superar {MAX_INTERVALS}; se recibió {n}")
-        return float(lower), float(upper), n
+        return a, b, n
+
+    def _reject_singularities(self, a: float, b: float) -> None:
+        """Rechaza integrandos singulares en el intervalo: la suma de Riemann daría un número sin sentido."""
+        singular = singular_points_inside(self.expr, self.var, to_rational(min(a, b)), to_rational(max(a, b)))
+        if singular:
+            raise ValueError(
+                f"La función es singular en x = {singular[0]} dentro de [{a:g}, {b:g}]; "
+                "la integral es impropia y la aproximación numérica no es confiable"
+            )
 
     def _build_steps(
         self,
@@ -80,7 +76,7 @@ class NumericalStrategy(BaseStrategy, ABC):
     ) -> List[Step]:
         shown = min(len(xs), MAX_SAMPLES_SHOWN)
         samples = [
-            rf"f({_latex_number(x, 4)}) = {_latex_number(y, 4)}" for x, y in zip(xs[:shown], ys[:shown])
+            rf"f({latex_number(x, 4)}) = {latex_number(y, 4)}" for x, y in zip(xs[:shown], ys[:shown])
         ]
         samples_latex = r",\; ".join(samples)
         if len(xs) > shown:
@@ -90,7 +86,7 @@ class NumericalStrategy(BaseStrategy, ABC):
             Step(
                 title="Tamaño de paso",
                 description=f"Se divide [{a:g}, {b:g}] en {n} subintervalos de igual ancho.",
-                latex_expression=rf"\Delta x = \frac{{{b:g} - {a:g}}}{{{n}}} = {_latex_number(dx, 6)}",
+                latex_expression=rf"\Delta x = \frac{{{b:g} - {a:g}}}{{{n}}} = {latex_number(dx, 6)}",
             ),
             Step(
                 title="Muestras",
@@ -100,6 +96,6 @@ class NumericalStrategy(BaseStrategy, ABC):
             Step(
                 title="Área total",
                 description=rule_description,
-                latex_expression=rf"A \approx {formula_latex} = {_latex_number(area, 8)}",
+                latex_expression=rf"A \approx {formula_latex} = {latex_number(area, 8)}",
             ),
         ]

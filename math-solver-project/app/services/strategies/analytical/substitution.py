@@ -6,6 +6,7 @@ import sympy as sp
 
 from app.api.schemas import IntegralResponse, Step
 from app.services.strategies.analytical.base import AnalyticalStrategy
+from app.utils.calculus import integrate_cached
 from app.utils.plotter import Plotter
 
 
@@ -20,10 +21,10 @@ class SubstitutionStrategy(AnalyticalStrategy):
             du = sp.diff(u_expr, self.var)
             if du == 0:
                 continue
-            g_t = sp.simplify(self.expr / du).subs(u_expr, t)
+            g_t = sp.cancel(self.expr / du).subs(u_expr, t)
             if g_t.has(self.var):
                 continue
-            primitive_t = sp.integrate(g_t, t)
+            primitive_t = integrate_cached(g_t, t)
             if primitive_t.has(sp.Integral):
                 continue
             result = primitive_t.subs(t, u_expr)
@@ -80,9 +81,10 @@ class SubstitutionStrategy(AnalyticalStrategy):
                                  rf"\Rightarrow {sp.latex(result)} + C",
             ),
         ]
-        return IntegralResponse(
-            method_used="substitution",
-            result=f"{result} + C",
-            steps=steps,
-            graph_data=Plotter.plot_analytical(self.expr, result, self.var),
+        return self.symbolic_response(
+            "substitution",
+            result,
+            steps,
+            Plotter.plot_analytical(self.expr, result, self.var),
+            constant=True,
         )

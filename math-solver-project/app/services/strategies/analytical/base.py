@@ -5,6 +5,7 @@ from abc import ABC
 import sympy as sp
 
 from app.services.strategies.base import BaseStrategy
+from app.utils.calculus import integrate_cached, is_antiderivative
 
 
 class AnalyticalStrategy(BaseStrategy, ABC):
@@ -12,7 +13,7 @@ class AnalyticalStrategy(BaseStrategy, ABC):
 
     def _antiderivative(self) -> sp.Expr:
         """Devuelve una antiderivada de la expresión o lanza ValueError si no tiene forma cerrada."""
-        result = sp.integrate(self.expr, self.var)
+        result = integrate_cached(self.expr, self.var)
         if result.has(sp.Integral):
             raise ValueError(f"No se encontró una forma cerrada para la integral de {self.expr}")
         return result
@@ -24,6 +25,4 @@ class AnalyticalStrategy(BaseStrategy, ABC):
 
     def _is_antiderivative(self, candidate: sp.Expr) -> bool:
         """Comprueba que la derivada de `candidate` coincide con el integrando."""
-        if candidate.has(sp.Integral):
-            return False
-        return sp.simplify(sp.diff(candidate, self.var) - self.expr) == 0
+        return is_antiderivative(candidate, self.expr, self.var)

@@ -1,12 +1,10 @@
 """Integral definida resuelta con el Teorema Fundamental del Cálculo (regla de Barrow)."""
 
-from typing import Tuple
-
 import sympy as sp
-from sympy.calculus.util import singularities
 
 from app.api.schemas import IntegralResponse, Step
 from app.services.strategies.analytical.base import AnalyticalStrategy
+from app.utils.calculus import singular_points_inside, to_rational
 from app.utils.plotter import Plotter
 
 
@@ -15,12 +13,16 @@ class DefinidaStrategy(AnalyticalStrategy):
 
     def execute(self) -> IntegralResponse:
         """Evalúa la antiderivada en los límites y devuelve los pasos del TFC."""
-        a, b = self._validate_limits()
+        a, b = self.require_limits()
         lo, hi = min(a, b), max(a, b)
-        a_sym, b_sym = sp.nsimplify(a, rational=True), sp.nsimplify(b, rational=True)
+        a_sym, b_sym = to_rational(a), to_rational(b)
 
-        if self._has_singularity_inside(lo, hi):
-            raise ValueError(f"La integral es impropia y divergente: el integrando es singular dentro de ({lo:g}, {hi:g})")
+        singular = singular_points_inside(self.expr, self.var, to_rational(lo), to_rational(hi))
+        if singular:
+            raise ValueError(
+                f"La integral es impropia y divergente: el integrando es singular en x = {singular[0]} "
+                f"dentro de ({lo:g}, {hi:g})"
+            )
 
         antiderivative = self._antiderivative()
         F_a = antiderivative.subs(self.var, a_sym)
@@ -60,24 +62,9 @@ class DefinidaStrategy(AnalyticalStrategy):
         ]
 
         pad = max(1.0, 0.5 * (hi - lo))
-        return IntegralResponse(
-            method_used="definida",
-            result=str(value),
-            steps=steps,
-            graph_data=Plotter.plot_analytical(self.expr, antiderivative, self.var, x_range=(lo - pad, hi + pad)),
+        return self.symbolic_response(
+            "definida",
+            value,
+            steps,
+            Plotter.plot_analytical(self.expr, antiderivative, self.var, x_range=(lo - pad, hi + pad)),
         )
-
-    def _validate_limits(self) -> Tuple[float, float]:
-        """Verifica que existan ambos límites y los devuelve como float."""
-        lower, upper = self.request.lower_limit, self.request.upper_limit
-        if lower is None or upper is None:
-            raise ValueError("Se requieren lower_limit y upper_limit para la integral definida")
-        return float(lower), float(upper)
-
-    def _has_singularity_inside(self, lo: float, hi: float) -> bool:
-        """Indica si el integrando tiene una singularidad real estrictamente dentro de (lo, hi)."""
-        try:
-            points = singularities(self.expr, self.var)
-        except NotImplementedError:
-            return False
-        return sp.Interval.open(lo, hi).intersection(points) != sp.EmptySet

@@ -6,6 +6,7 @@ import sympy as sp
 
 from app.api.schemas import IntegralResponse, Step
 from app.services.strategies.analytical.base import AnalyticalStrategy
+from app.utils.calculus import integrate_cached
 from app.utils.plotter import Plotter
 
 _INVERSE_TRIG = (sp.asin, sp.acos, sp.atan, sp.acot, sp.asec, sp.acsc)
@@ -35,10 +36,10 @@ class ByPartsStrategy(AnalyticalStrategy):
         self._reject_limits("by_parts")
         for u, dv in self._candidate_splits():
             du = sp.diff(u, self.var)
-            v = sp.integrate(dv, self.var)
+            v = integrate_cached(dv, self.var)
             if v.has(sp.Integral):
                 continue
-            remaining = sp.integrate(v * du, self.var)
+            remaining = integrate_cached(v * du, self.var)
             if remaining.has(sp.Integral):
                 continue
             result = u * v - remaining
@@ -96,9 +97,10 @@ class ByPartsStrategy(AnalyticalStrategy):
                 latex_expression=rf"\int {f_latex}\, d{self.var} = {result_latex} + C",
             ),
         ]
-        return IntegralResponse(
-            method_used="by_parts",
-            result=f"{result} + C",
-            steps=steps,
-            graph_data=Plotter.plot_analytical(self.expr, result, self.var),
+        return self.symbolic_response(
+            "by_parts",
+            result,
+            steps,
+            Plotter.plot_analytical(self.expr, result, self.var),
+            constant=True,
         )

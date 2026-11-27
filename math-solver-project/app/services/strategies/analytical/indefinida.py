@@ -35,9 +35,10 @@ class IndefinidaStrategy(AnalyticalStrategy):
             ),
         ]
 
-        return IntegralResponse(
-            method_used="indefinida",
-            result=f"{antiderivative} + C",
-            steps=steps,
-            graph_data=Plotter.plot_analytical(self.expr, antiderivative, self.var),
+        return self.symbolic_response(
+            "indefinida",
+            antiderivative,
+            steps,
+            Plotter.plot_analytical(self.expr, antiderivative, self.var),
+            constant=True,
         )
