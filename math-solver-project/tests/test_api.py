@@ -123,8 +123,31 @@ def test_tiempo_agotado_responde_504(client: TestClient) -> None:
     assert "tiempo límite" in response.json()["detail"]
 
 
-def test_la_raiz_sirve_la_interfaz(client: TestClient) -> None:
+def test_la_raiz_sirve_la_tabla_de_contenido(client: TestClient) -> None:
     response = client.get("/")
 
     assert response.status_code == 200
+    assert 'href="/calculadora.html"' in response.text
+    assert 'href="/notas.html"' in response.text
+
+
+def test_la_calculadora_sigue_disponible(client: TestClient) -> None:
+    response = client.get("/calculadora.html")
+
+    assert response.status_code == 200
     assert "Calculadora de Integrales" in response.text
+
+
+def test_preview_devuelve_latex_de_la_funcion(client: TestClient) -> None:
+    response = client.post("/preview", json={"expression": "∫ x**2 dx"})
+
+    assert response.status_code == 200
+    assert response.json() == {"latex": r"x^{2}"}
+
+
+@pytest.mark.parametrize(("payload", "fragment"), [({"expression": "y**2"}, "no permitido"), ({"expression": "1/0"}, "división por cero")])
+def test_preview_rechaza_expresiones_no_validas(client: TestClient, payload: dict, fragment: str) -> None:
+    response = client.post("/preview", json=payload)
+
+    assert response.status_code == 400
+    assert fragment in response.json()["detail"]

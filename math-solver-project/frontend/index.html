@@ -3,9 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Calculadora de Integrales</title>
+  <title>Cálculo Integral · Inicio</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%236d7bff'/%3E%3Ctext x='16' y='23' font-size='22' text-anchor='middle' fill='%230b0e1a' font-family='serif'%3E%E2%88%AB%3C/text%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
   <link rel="stylesheet" href="/css/styles.css" />
 </head>
 <body>
@@ -13,96 +12,63 @@
     <div class="brand">
       <span class="logo" aria-hidden="true">∫</span>
       <div>
-        <h1>Calculadora de Integrales</h1>
-        <p>Resultados analíticos y numéricos, con pasos didácticos y gráfica</p>
+        <h1>Cálculo Integral</h1>
+        <p>Historia, matemáticos, calculadoras y notas en un solo lugar</p>
       </div>
     </div>
+    <nav class="site-nav" aria-label="Secciones">
+      <a href="/" aria-current="page">Inicio</a>
+      <a href="/historia.html">Historia</a>
+      <a href="/matematicos.html">Matemáticos</a>
+      <a href="/calculadora.html">Calculadora</a>
+      <a href="/notas.html">Notas</a>
+    </nav>
   </header>
 
-  <main class="layout">
-    <section class="card input-card" aria-label="Datos del problema">
-      <form id="solve-form" novalidate>
-        <label class="field">
-          <span>Función</span>
-          <input id="expression" class="expression-input" type="text" placeholder="x**2" autocomplete="off" spellcheck="false" />
-        </label>
+  <main class="page">
+    <section aria-labelledby="toc-title">
+      <h2 id="toc-title" class="section-title">Tabla de contenido</h2>
+      <p class="section-subtitle">Recorre la historia del cálculo, conoce a sus protagonistas o usa las herramientas.</p>
 
-        <div class="row">
-          <label class="field narrow">
-            <span>Variable</span>
-            <input id="variable" type="text" value="x" maxlength="10" autocomplete="off" spellcheck="false" />
-          </label>
-          <label class="field grow">
-            <span>Método</span>
-            <select id="method"></select>
-          </label>
-        </div>
-        <p id="method-description" class="hint"></p>
-
-        <div id="limits-row" class="row">
-          <label class="field">
-            <span>Límite inferior a</span>
-            <input id="lower" type="number" step="any" placeholder="0" />
-          </label>
-          <label class="field">
-            <span>Límite superior b</span>
-            <input id="upper" type="number" step="any" placeholder="1" />
-          </label>
-        </div>
-
-        <div id="intervals-row">
-          <label class="field">
-            <span>Subintervalos n</span>
-            <input id="intervals" type="number" min="1" max="10000" step="1" value="10" />
-          </label>
-          <p id="intervals-hint" class="hint"></p>
-        </div>
-
-        <button id="submit" type="submit" class="primary">
-          <span class="label">Resolver</span>
-        </button>
-      </form>
-
-      <div class="examples">
-        <h2>Ejemplos</h2>
-        <div id="examples" class="chips"></div>
-      </div>
-    </section>
-
-    <section class="output" aria-live="polite">
-      <div id="error" class="card error hidden" role="alert"></div>
-
-      <div id="empty" class="card empty">
-        <div class="big" aria-hidden="true">∫</div>
-        <h2>Escribe una función para empezar</h2>
-        <p>Obtendrás el resultado, la gráfica de la función y los pasos de la resolución.</p>
-      </div>
-
-      <div id="results" class="output hidden">
-        <div class="card result-card">
-          <span id="method-badge" class="badge"></span>
-          <div id="result-value" class="result-value"></div>
-        </div>
-
-        <div class="card">
-          <h2>Gráfica</h2>
-          <div id="plot" class="plot"></div>
-        </div>
-
-        <div class="card">
-          <h2>Pasos</h2>
-          <ol id="steps" class="steps"></ol>
-        </div>
-      </div>
+      <ol class="toc-list">
+        <li>
+          <a class="toc-card" href="/historia.html">
+            <span class="toc-num">01</span>
+            <h3>Historia y legado</h3>
+            <p>Línea de tiempo de la construcción del cálculo y las áreas donde se usa hoy.</p>
+            <span class="toc-go">Ver sección →</span>
+          </a>
+        </li>
+        <li>
+          <a class="toc-card" href="/matematicos.html">
+            <span class="toc-num">02</span>
+            <h3>Matemáticos destacados</h3>
+            <p>Biografías y aportes de las personas que construyeron el cálculo.</p>
+            <span class="toc-go">Ver sección →</span>
+          </a>
+        </li>
+        <li>
+          <a class="toc-card" href="/calculadora.html">
+            <span class="toc-num">03</span>
+            <h3>Calculadora de integrales</h3>
+            <p>Resuelve integrales analíticas y numéricas con pasos, gráfica y teclado matemático.</p>
+            <span class="toc-go">Abrir calculadora →</span>
+          </a>
+        </li>
+        <li>
+          <a class="toc-card" href="/notas.html">
+            <span class="toc-num">04</span>
+            <h3>Calculadora de notas</h3>
+            <p>Calcula la nota de cada corte y la nota del semestre, con estado de aprobación.</p>
+            <span class="toc-go">Calcular notas →</span>
+          </a>
+        </li>
+      </ol>
     </section>
   </main>
 
   <footer>
-    FastAPI · SymPy · NumPy · KaTeX · Plotly
+    Proyecto de Cálculo Integral · FastAPI · SymPy · KaTeX · Plotly
   </footer>
-
-  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-  <script type="module" src="/js/main.js"></script>
 </body>
 </html>

@@ -2,10 +2,12 @@
 
 from typing import List
 
+import sympy as sp
 from fastapi import APIRouter, HTTPException, Request
 
-from app.api.schemas import IntegralRequest, IntegralResponse, MethodInfo
+from app.api.schemas import IntegralRequest, IntegralResponse, MethodInfo, PreviewRequest, PreviewResponse
 from app.services.methods import public_catalog
+from app.services.parser import parse_expression
 from app.services.worker_pool import SolverPool, SolverTimeout
 
 router = APIRouter()
@@ -26,6 +28,16 @@ def list_methods() -> List[MethodInfo]:
         )
         for spec in public_catalog()
     ]
+
+
+@router.post("/preview", response_model=PreviewResponse)
+def preview_expression(request: PreviewRequest) -> PreviewResponse:
+    """Muestra en LaTeX la función tal como la interpreta el parser, sin calcular la integral."""
+    try:
+        expr = parse_expression(request.expression, request.variable)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return PreviewResponse(latex=sp.latex(expr))
 
 
 @router.post("/solve", response_model=IntegralResponse)

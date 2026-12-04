@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora de notas · Cálculo Integral</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%236d7bff'/%3E%3Ctext x='16' y='23' font-size='22' text-anchor='middle' fill='%230b0e1a' font-family='serif'%3E%E2%88%AB%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">∫</span>
+      <div>
+        <h1>Calculadora de notas</h1>
+        <p>Nota de cada corte y nota del semestre, con estado de aprobación</p>
+      </div>
+    </div>
+    <nav class="site-nav" aria-label="Secciones">
+      <a href="/">Inicio</a>
+      <a href="/historia.html">Historia</a>
+      <a href="/matematicos.html">Matemáticos</a>
+      <a href="/calculadora.html">Calculadora</a>
+      <a href="/notas.html" aria-current="page">Notas</a>
+    </nav>
+  </header>
+
+  <main class="page">
+    <p class="page-intro">
+      Ingresa las notas en escala de 0 a 100; se aprueba con 60 o más. Cada corte pesa 30 %, 30 % y 40 %.
+      Para cada corte puedes escribir la nota definitiva o calcularla a partir de sus evaluaciones (parcial,
+      talleres, quizzes…), con los porcentajes que quieras mientras sumen 100 %. Todo se calcula al momento y no se guarda.
+    </p>
+
+    <div class="notas-layout">
+      <section class="notas-cortes" aria-label="Cortes">
+        <article class="card corte">
+          <header class="corte-head">
+            <h2>Corte 1</h2>
+            <span class="peso">30 %</span>
+          </header>
+          <div class="segmented" role="radiogroup" aria-label="Forma de calcular el corte 1">
+            <label><input type="radio" name="modo-0" value="directo" checked /><span>Nota definitiva</span></label>
+            <label><input type="radio" name="modo-0" value="detallado" /><span>Por evaluaciones</span></label>
+          </div>
+          <div class="corte-directo">
+            <label class="field">
+              <span>Nota del corte (0 a 100)</span>
+              <input class="nota-directa" type="number" min="0" max="100" step="0.01" placeholder="Ej. 75" />
+            </label>
+          </div>
+          <div class="corte-detallado hidden">
+            <div class="eval-head"><span>Evaluación</span><span>Nota</span><span>%</span><span></span></div>
+            <div class="eval-list"></div>
+            <button type="button" class="ghost add-eval">+ Agregar evaluación</button>
+            <p class="suma">Suma de porcentajes: <strong>0 %</strong> (debe ser 100 %)</p>
+          </div>
+          <p class="corte-resultado" aria-live="polite"></p>
+        </article>
+
+        <article class="card corte">
+          <header class="corte-head">
+            <h2>Corte 2</h2>
+            <span class="peso">30 %</span>
+          </header>
+          <div class="segmented" role="radiogroup" aria-label="Forma de calcular el corte 2">
+            <label><input type="radio" name="modo-1" value="directo" checked /><span>Nota definitiva</span></label>
+            <label><input type="radio" name="modo-1" value="detallado" /><span>Por evaluaciones</span></label>
+          </div>
+          <div class="corte-directo">
+            <label class="field">
+              <span>Nota del corte (0 a 100)</span>
+              <input class="nota-directa" type="number" min="0" max="100" step="0.01" placeholder="Ej. 75" />
+            </label>
+          </div>
+          <div class="corte-detallado hidden">
+            <div class="eval-head"><span>Evaluación</span><span>Nota</span><span>%</span><span></span></div>
+            <div class="eval-list"></div>
+            <button type="button" class="ghost add-eval">+ Agregar evaluación</button>
+            <p class="suma">Suma de porcentajes: <strong>0 %</strong> (debe ser 100 %)</p>
+          </div>
+          <p class="corte-resultado" aria-live="polite"></p>
+        </article>
+
+        <article class="card corte">
+          <header class="corte-head">
+            <h2>Corte 3</h2>
+            <span class="peso">40 %</span>
+          </header>
+          <div class="segmented" role="radiogroup" aria-label="Forma de calcular el corte 3">
+            <label><input type="radio" name="modo-2" value="directo" checked /><span>Nota definitiva</span></label>
+            <label><input type="radio" name="modo-2" value="detallado" /><span>Por evaluaciones</span></label>
+          </div>
+          <div class="corte-directo">
+            <label class="field">
+              <span>Nota del corte (0 a 100)</span>
+              <input class="nota-directa" type="number" min="0" max="100" step="0.01" placeholder="Ej. 75" />
+            </label>
+          </div>
+          <div class="corte-detallado hidden">
+            <div class="eval-head"><span>Evaluación</span><span>Nota</span><span>%</span><span></span></div>
+            <div class="eval-list"></div>
+            <button type="button" class="ghost add-eval">+ Agregar evaluación</button>
+            <p class="suma">Suma de porcentajes: <strong>0 %</strong> (debe ser 100 %)</p>
+          </div>
+          <p class="corte-resultado" aria-live="polite"></p>
+        </article>
+      </section>
+
+      <aside class="card" aria-label="Resultado del semestre" aria-live="polite">
+        <h2>Nota del semestre</h2>
+        <p id="semestre-pendiente" class="pendiente"></p>
+        <div id="semestre-resultado" class="hidden">
+          <div id="semestre-nota" class="semestre-nota"></div>
+          <p><span id="semestre-estado" class="badge"></span></p>
+          <p class="semestre-formula">Nota = corte 1 × 0.30 + corte 2 × 0.30 + corte 3 × 0.40</p>
+        </div>
+        <h2 class="subtitulo-lista">Notas de cada corte</h2>
+        <ul id="nota-lista" class="nota-lista"></ul>
+      </aside>
+    </div>
+  </main>
+
+  <footer>
+    Escala de 0 a 100 · Aprueba con 60 o más
+  </footer>
+
+  <script type="module" src="/js/notas.js"></script>
+</body>
+</html>

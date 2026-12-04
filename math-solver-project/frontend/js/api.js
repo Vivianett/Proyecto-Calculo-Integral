@@ -16,6 +16,17 @@ export async function fetchMethods() {
   return response.json();
 }
 
+export async function fetchPreview(expression, variable) {
+  const response = await request("/preview", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ expression, variable }),
+  });
+  const body = await response.json().catch(() => null);
+  if (!response.ok) throw new Error(errorMessage(body, response.status));
+  return body;
+}
+
 export async function solveIntegral(payload) {
   const response = await request("/solve", {
     method: "POST",

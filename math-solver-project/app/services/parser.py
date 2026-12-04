@@ -7,6 +7,7 @@ la variable, constantes y funciones de una lista blanca. Cualquier otra construc
 import ast
 import math
 import operator
+import re
 from typing import Callable, Dict
 
 import sympy as sp
@@ -110,6 +111,12 @@ class _Converter:
             raise ValueError(f"No se puede aplicar '{node.func.id}' a la expresión") from exc
 
 
+def _strip_integral_notation(text: str, variable: str) -> str:
+    """Quita el signo ∫ y el diferencial final (dx, dt…) para aceptar la notación ∫ f(x) dx."""
+    text = text.replace("∫", " ")
+    return re.sub(rf"\bd{re.escape(variable)}\s*$", "", text.strip())
+
+
 def parse_expression(text: str, variable: str) -> sp.Expr:
     """Convierte `text` en una expresión SymPy de `variable`. Lanza ValueError si no es válida."""
     if len(text) > MAX_EXPRESSION_LENGTH:
@@ -118,7 +125,7 @@ def parse_expression(text: str, variable: str) -> sp.Expr:
         raise ValueError(f"'{variable}' es un nombre reservado; elige otra variable")
 
     # En matemáticas ^ significa potencia, no XOR
-    source = text.strip().replace("^", "**")
+    source = _strip_integral_notation(text, variable).replace("^", "**")
     try:
         tree = ast.parse(source, mode="eval")
         expr = _Converter(variable).convert(tree.body)

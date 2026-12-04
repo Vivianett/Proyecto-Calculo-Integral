@@ -33,8 +33,22 @@ La interfaz está en `frontend/` y la sirve la misma API, así que no necesita N
 - **Resultado**: se muestra con formato matemático (KaTeX).
 - **Gráfica**: la curva de f(x), la antiderivada si aplica y las áreas de aproximación (Plotly). Puedes hacer zoom y desplazarte.
 - **Pasos**: la resolución paso a paso, con sus fórmulas.
+- **Vista previa**: mientras escribes, la función se muestra con formato matemático, tal como la interpreta el parser.
+- **Teclado matemático** (botón ⌨): inserta √, π, ln, |x|, ², ∫ y otros símbolos en la posición del cursor. Las teclas insertan la sintaxis que entiende el parser (por ejemplo `sqrt(` para √ o `pi` para π).
 
-Plotly y KaTeX se cargan desde CDN, así que la primera vez necesitas conexión a internet.
+La interfaz tiene cinco páginas, enlazadas desde la barra superior:
+
+| Página | Archivo | Contenido |
+|---|---|---|
+| Inicio | `index.html` | Tabla de contenido |
+| Historia | `historia.html` | Línea de tiempo del cálculo y legado por áreas, con imágenes y videos |
+| Matemáticos | `matematicos.html` | Biografías con retrato y aporte principal |
+| Calculadora | `calculadora.html` | Calculadora de integrales (la de los apartados anteriores) |
+| Notas | `notas.html` | Calculadora de notas del semestre |
+
+La calculadora de notas funciona en el navegador y no guarda datos. La escala es de 0 a 100 y se aprueba con 60 o más. Los cortes pesan 30 %, 30 % y 40 %, y la nota del semestre es corte 1 × 0.30 + corte 2 × 0.30 + corte 3 × 0.40. Cada corte puede ingresarse como nota definitiva o calcularse con sus evaluaciones (parcial, talleres, quizzes…), cuyos porcentajes deben sumar 100 %.
+
+Plotly y KaTeX se cargan desde CDN, así que la primera vez necesitas conexión a internet. Las imágenes de `frontend/img/` son de Wikimedia Commons; cada página indica su autor y licencia.
 
 ## API
 
@@ -97,6 +111,18 @@ Métodos disponibles:
 | 504 | El cálculo superó el tiempo límite | `sin(x)**7*cos(x)**5/(1+x**2)` |
 | 500 | Fallo interno; el detalle se registra en el log del servidor | — |
 
+### `POST /preview`
+
+Devuelve la función en LaTeX, tal como la interpreta el parser, sin calcular la integral. La interfaz lo usa para la vista previa.
+
+```bash
+curl -X POST http://127.0.0.1:8000/preview -H "Content-Type: application/json" \
+  -d '{"expression": "∫ sqrt(x) dx"}'
+# {"latex":"\\sqrt{x}"}
+```
+
+Acepta `expression` y `variable`, con las mismas reglas que `/solve`. Responde 400 si la expresión no es válida.
+
 ### Reglas de la expresión
 
 El texto no se evalúa como código Python. Un analizador propio acepta solo:
@@ -107,6 +133,8 @@ El texto no se evalúa como código Python. Un analizador propio acepta solo:
 - Funciones de la lista blanca: trigonométricas e hiperbólicas (y sus inversas), `exp`, `log` (también `ln`), `sqrt`, `Abs`, `sign`, `erf`, `erfc`, `erfi`, `Si`, `Ci` y `Ei`.
 
 Cualquier otra construcción (atributos como `x.real`, llamadas como `__import__`, nombres desconocidos como `y` o `oo`) se rechaza con 400.
+
+También se acepta la notación de integral `∫ f(x) dx`: el signo `∫` y el diferencial final (`dx`, o el de la variable que uses) se quitan antes de analizar la función.
 
 ### Variables de entorno
 
@@ -192,20 +220,28 @@ curl -X POST http://127.0.0.1:8000/solve -H "Content-Type: application/json" \
 math-solver-project/
 ├── run.py                            # Arranca el servidor y abre la interfaz
 ├── frontend/                         # Interfaz web sin framework
-│   ├── index.html
+│   ├── index.html                    # Tabla de contenido
+│   ├── calculadora.html              # Calculadora de integrales
+│   ├── historia.html                 # Línea de tiempo y legado
+│   ├── matematicos.html              # Biografías
+│   ├── notas.html                    # Calculadora de notas
 │   ├── css/styles.css
+│   ├── img/                          # Imágenes de Wikimedia Commons (con autor y licencia en cada página)
 │   └── js/
-│       ├── main.js                   # Punto de entrada: conecta formulario, API y render
-│       ├── api.js                    # Llamadas a /methods y /solve, traducción de errores
+│       ├── main.js                   # Punto de entrada de la calculadora: formulario, API, vista previa y render
+│       ├── api.js                    # Llamadas a /methods, /solve y /preview, traducción de errores
 │       ├── form.js                   # Selector de método, campos visibles, lectura de la petición
 │       ├── render.js                 # Resultado (KaTeX), gráfica (Plotly) y pasos
-│       └── examples.js               # Ejemplos de la barra lateral
+│       ├── teclado.js                # Teclado matemático que inserta la sintaxis del parser
+│       ├── examples.js               # Ejemplos de la barra lateral
+│       ├── notas.js                  # Interfaz de la calculadora de notas
+│       └── notas-calculo.js          # Cálculo de cortes y del semestre (funciones puras)
 ├── app/
 │   ├── main.py                       # Aplicación FastAPI, lifespan y ruta de la interfaz
 │   ├── config.py                     # Límites de entrada y parámetros del pool
 │   ├── logging_setup.py              # Configuración de logging compartida
 │   ├── api/
-│   │   ├── endpoints.py              # GET /methods y POST /solve
+│   │   ├── endpoints.py              # GET /methods, POST /preview y POST /solve
 │   │   ├── schemas.py                # Esquemas de entrada, salida y método (con validaciones)
 │   │   └── errors.py                 # Errores de validación serializables a JSON
 │   ├── services/

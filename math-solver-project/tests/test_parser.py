@@ -17,6 +17,10 @@ X = sp.Symbol("x")
         ("0.1*x", X / 10),
         ("pi*x", sp.pi * X),
         ("-x", -X),
+        ("∫ x**2 dx", X**2),
+        ("∫ 2*x*cos(x**2) dx", 2 * X * sp.cos(X**2)),
+        ("∫x*exp(x)dx", X * sp.exp(X)),
+        ("sin(x)dx", sp.sin(X)),
     ],
 )
 def test_expresiones_validas_se_convierten_exactamente(text: str, expected: sp.Expr) -> None:
@@ -56,3 +60,7 @@ def test_nombre_de_variable_reservado_se_rechaza() -> None:
 
 def test_variable_distinta_de_x() -> None:
     assert parse_expression("t**2", "t") == sp.Symbol("t") ** 2
+
+
+def test_integral_con_variable_distinta_de_x() -> None:
+    assert parse_expression("∫ t**2 dt", "t") == sp.Symbol("t") ** 2
